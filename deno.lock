@@ -1,0 +1,26 @@
+{
+  "version": "5",
+  "specifiers": {
+    "jsr:@bearmetal/sockpuppet@1.0.2-c": "1.0.2-c"
+  },
+  "jsr": {
+    "@bearmetal/sockpuppet@1.0.2-c": {
+      "integrity": "344cc7821f9aa2119b4f393a6d81adce38228d1cb2f4a30860af896b5c2d7eec"
+    }
+  },
+  "remote": {
+    "https://git.cyborggrizzly.com/emma/doodler/raw/tag/0.1.0a/canvas.ts": "1daff987bb08c6bb3c9f2e8fe16e9460a8756909d41e41f7fa645272069a37d4",
+    "https://git.cyborggrizzly.com/emma/doodler/raw/tag/0.1.0a/geometry/constants.ts": "4f4cf7bf49ac871d984e9b43896783b0cc8ab0ea60d0fc4c8c582f7e00c3df5a",
+    "https://git.cyborggrizzly.com/emma/doodler/raw/tag/0.1.0a/geometry/vector.ts": "9a31add693d41ae49a4e16bd7b826610fb3684e548a9bc580ca98f0ab7e3ccaa",
+    "https://git.cyborggrizzly.com/emma/doodler/raw/tag/0.1.0a/mod.ts": "766bdedc7e28b89d3cb3e83ee55c612bfaeabe252a14ff47e5e676535e033d88",
+    "https://git.cyborggrizzly.com/emma/doodler/raw/tag/0.1.0a/postInit.ts": "9dbef5c0b3f29f1ef10fe2d3d1e001be864494c2c869205d6a244ccf801f5086",
+    "https://git.cyborggrizzly.com/emma/doodler/raw/tag/0.1.0a/timing/EaseInOut.ts": "9eba3d8f5bf5e03220c93916cff6f0bbc24ecdf7550f21fd99e3aaf310f625b0",
+    "https://git.cyborggrizzly.com/emma/doodler/raw/tag/0.1.0a/timing/Map.ts": "3948648f8bdf8f1ecea83120c41211f5543c7933dbe3e49b367285a98ed50a9a",
+    "https://git.cyborggrizzly.com/emma/doodler/raw/tag/0.1.0a/zoomableCanvas.ts": "728c747df35ed818aba91425076d55abc6d28a3d0f394bd51d9e77d9a83e7500"
+  },
+  "workspace": {
+    "dependencies": [
+      "jsr:@bearmetal/sockpuppet@1.0.2-c"
+    ]
+  }
+}

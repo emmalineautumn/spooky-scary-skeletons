@@ -3,14 +3,18 @@
     "lib": [
       "dom",
       "es6",
-      "es2022"
+      "esnext"
     ]
   },
   "noExplicitAny": false,
   "tasks": {
-    "dev": "deno bundle --watch index.ts bundle.js"
+    "dev": "deno bundle --watch index.ts bundle.js",
+    "serve": "deno run --allow-net --allow-read --watch --watch-exclude=\"**/*.ts\" jsr:@std/http/file-server"
   },
   "imports": {
+    "@bearmetal/sockpuppet": "jsr:@bearmetal/sockpuppet@1.0.2-c",
+    "@": ".",
+    "@/": "./",
     "doodler": "https://git.cyborggrizzly.com/emma/doodler/raw/tag/0.1.0a/mod.ts",
     "doodler/": "https://git.cyborggrizzly.com/emma/doodler/raw/tag/0.1.0a/",
     "sockpuppet/": "https://deno.land/x/sockpuppet@0.6.3/client/"

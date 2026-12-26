@@ -1,7 +1,7 @@
 import { Vector } from "doodler";
 import { Character } from "./Character.ts";
 import { Game } from "./Game.ts";
-import { direction, directions, floors, Player, rooms } from "./index.ts";
+import { direction, directions, Player, rooms } from "./index.ts";
 import { imageLibrary } from "../images.ts";
 import { Item } from "./items/Item.ts";
 import {
@@ -13,6 +13,8 @@ import {
   Quill,
   Skull,
 } from "./items/index.ts";
+import { GameMap } from "../game/GameMap.ts";
+import { FloorsEnum } from "../types.ts";
 
 type itemLoot = {
   item: new (player: Player, game: Game) => Item;
@@ -29,7 +31,8 @@ type pointLoot = {
 type loot = itemLoot | pointLoot;
 
 export class Room {
-  level: floors;
+  level: FloorsEnum;
+  floor: number;
   name: rooms;
   uuid: string;
 
@@ -39,7 +42,7 @@ export class Room {
 
   unique?: boolean;
 
-  game: Game;
+  game: GameMap;
 
   doors: direction[];
 
@@ -47,6 +50,7 @@ export class Room {
 
   _hasTreasure!: boolean;
   private _lootTable: loot[];
+  cannotHaveTreasure: boolean = false;
   get hasTreasure() {
     return this._hasTreasure;
   }
@@ -69,15 +73,16 @@ export class Room {
   secretTunnel?: Room;
   secretTunnelId?: string;
 
-  constructor(r: Partial<Room>, g: Game) {
+  constructor(r: Partial<Room>, g: GameMap) {
     this.level = r.level!;
     this.name = r.name!;
     this.hasTreasure = r.hasTreasure || false;
     this.doors = r.doors || [];
+    this.floor = r.floor || 0;
 
     this.position = r.position!;
 
-    this.uuid = r.uuid || window.crypto.randomUUID();
+    this.uuid = r.uuid || crypto.randomUUID();
     this.image = new Image(32, 32);
     this.doorImage = new Image(32, 32);
 
@@ -85,7 +90,7 @@ export class Room {
 
     this.itemChance = Math.random();
 
-    this.doorImage = this.level === "basement"
+    this.doorImage = this.level === FloorsEnum.basement
       ? imageLibrary.basementDoor
       : imageLibrary.door;
 
@@ -99,10 +104,10 @@ export class Room {
 
     switch (this.name) {
       case "hallway":
-        this.image = this.level !== "basement"
+        this.image = this.level !== FloorsEnum.basement
           ? imageLibrary.hallway
           : imageLibrary.basementHallway;
-        this.doorImage = this.level !== "basement"
+        this.doorImage = this.level !== FloorsEnum.basement
           ? imageLibrary.hallwayDoor
           : imageLibrary.basementHallwayDoor;
         break;
@@ -142,17 +147,17 @@ export class Room {
         break;
       case "stairs":
         switch (this.level) {
-          case "upper":
+          case FloorsEnum.upper:
             this.image = imageLibrary.upperStairs;
             break;
-          case "lower":
+          case FloorsEnum.ground:
             this.image = imageLibrary.lowerStairs;
             break;
-          case "basement":
+          case FloorsEnum.basement:
             this.image = imageLibrary.basementStairs;
             break;
         }
-        this.doorImage = this.level !== "basement"
+        this.doorImage = this.level !== FloorsEnum.basement
           ? imageLibrary.stairsDoor
           : imageLibrary.basementStairsDoor;
         break;
@@ -198,17 +203,17 @@ export class Room {
     west?: Room;
   } {
     return {
-      north: this.game?.grid.get(
-        `${this.position.x},${this.position.y - 1},${this.level}`,
+      north: this.game?.getRoom(
+        `${this.position.x},${this.position.y - 1},${this.floor}`,
       ),
-      south: this.game?.grid.get(
-        `${this.position.x},${this.position.y + 1},${this.level}`,
+      south: this.game?.getRoom(
+        `${this.position.x},${this.position.y + 1},${this.floor}`,
       ),
-      east: this.game?.grid.get(
-        `${this.position.x + 1},${this.position.y},${this.level}`,
+      east: this.game?.getRoom(
+        `${this.position.x + 1},${this.position.y},${this.floor}`,
       ),
-      west: this.game?.grid.get(
-        `${this.position.x - 1},${this.position.y},${this.level}`,
+      west: this.game?.getRoom(
+        `${this.position.x - 1},${this.position.y},${this.floor}`,
       ),
     };
   }
@@ -219,9 +224,9 @@ export class Room {
     //   this.neighbors.west?.doors.push("east");
     //   this.doors.push('north', 'east', 'south', 'west');
     //   this.position.x === 0 && (this.doors = this.doors.filter(d => d !== 'west'));
-    //   this.position.x === this.game!.gridSize.x - 1 && (this.doors = this.doors.filter(d => d !== 'east'));
+    //   this.position.x === this.game!.width - 1 && (this.doors = this.doors.filter(d => d !== 'east'));
     //   this.position.y === 0 && (this.doors = this.doors.filter(d => d !== 'north'));
-    //   this.position.y === this.game!.gridSize.y - 1 && (this.doors = this.doors.filter(d => d !== 'south'));
+    //   this.position.y === this.game!.height - 1 && (this.doors = this.doors.filter(d => d !== 'south'));
     //   return;
     // }
 
@@ -230,11 +235,11 @@ export class Room {
     if (this.neighbors.west?.doors.includes("east")) this.doors.push("west");
 
     if (
-      this.position.y !== this.game!.gridSize.y - 1 &&
+      this.position.y !== this.game!.height - 1 &&
       Math.random() > this.doors.length / 5
     ) this.doors.push("south");
     if (
-      this.position.x !== this.game!.gridSize.x - 1 &&
+      this.position.x !== this.game!.width - 1 &&
       Math.random() > this.doors.length / 5
     ) this.doors.push("east");
     if (this.doors.length === 0 || (this.doors.length === 1)) {
@@ -246,7 +251,7 @@ export class Room {
         // if (this.doors.includes(randomDoor))
         switch (randomDoor) {
           case "east": {
-            if (this.position.x === this.game!.gridSize.x - 1) continue tryAdd;
+            if (this.position.x === this.game!.width - 1) continue tryAdd;
             this.neighbors.east?.doors.push("west");
             break;
           }
@@ -261,7 +266,7 @@ export class Room {
             break;
           }
           case "south": {
-            if (this.position.y === this.game!.gridSize.y - 1) continue tryAdd;
+            if (this.position.y === this.game!.height - 1) continue tryAdd;
             this.neighbors.south?.doors.push("north");
             break;
           }
@@ -494,7 +499,7 @@ export class Room {
           const r = room;
           const roomPos = r.getRoomPos().mult(32);
           if (this.game.isHost) {
-            roomPos.add(Room.FloorZ[r.level] * 32 * this.game.gridSize.x, 0);
+            roomPos.add(Room.FloorZ[r.level] * 32 * this.game.width, 0);
           }
 
           doodler.deferDrawing(() => {
@@ -699,7 +704,7 @@ export class Room {
         Math.abs(Room.FloorZ[room1.level] - Room.FloorZ[room1.level]);
   }
 
-  static FloorZ: Record<floors, number> = {
+  static FloorZ: Record<FloorEnum, number> = {
     basement: 0,
     lower: 1,
     upper: 2,
