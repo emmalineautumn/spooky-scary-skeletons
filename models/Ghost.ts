@@ -1,4 +1,4 @@
-import { Vector } from "https://git.cyborggrizzly.com/emma/doodler/raw/tag/0.1.0a/mod.ts";
+import { Vector } from "doodler";
 import { Character } from "./Character.ts";
 import { Game, Room } from "./index.ts";
 

@@ -1,4 +1,4 @@
-import { Vector } from "https://git.cyborggrizzly.com/emma/doodler/raw/tag/0.0.9d/geometry/vector.ts";
+import { Vector } from "doodler/geometry/vector.ts";
 import { Game, Player } from "../index.ts";
 
 type gameEvents = "captured" | "nearby";

@@ -1,0 +1,18 @@
+{
+  "version": "3",
+  "remote": {
+    "https://deno.land/x/sockpuppet@0.6.3/client/Channel.ts": "42f2bc5eee8f534616c4fb3bc98f932d817dce649fa729b4e32d9d4653fc55c9",
+    "https://deno.land/x/sockpuppet@0.6.3/client/Message.ts": "e8658535e4ef48eaa29abd02592a0bdef3345db3e5fbfe916a99ecd122932e4e",
+    "https://deno.land/x/sockpuppet@0.6.3/client/Sockpuppet.ts": "b78d73fb64f0e52ad01a787fba039d565c3f1d550f845adcc7182f8500ab3856",
+    "https://deno.land/x/sockpuppet@0.6.3/client/callbackTypes.ts": "c6a48b8d4bc19d01ff48530fc5dd955037ddd7545fa8ae330bab7088db5b7fe3",
+    "https://deno.land/x/sockpuppet@0.6.3/client/mod.ts": "73019404f9768b18cf76fb6952c98e7182360e5d50b9b8c403651b9709b5d24f",
+    "https://raw.githubusercontent.com/LtWilhelm/doodler/asdf/canvas.ts": "1daff987bb08c6bb3c9f2e8fe16e9460a8756909d41e41f7fa645272069a37d4",
+    "https://raw.githubusercontent.com/LtWilhelm/doodler/asdf/geometry/constants.ts": "4f4cf7bf49ac871d984e9b43896783b0cc8ab0ea60d0fc4c8c582f7e00c3df5a",
+    "https://raw.githubusercontent.com/LtWilhelm/doodler/asdf/geometry/vector.ts": "9a31add693d41ae49a4e16bd7b826610fb3684e548a9bc580ca98f0ab7e3ccaa",
+    "https://raw.githubusercontent.com/LtWilhelm/doodler/asdf/mod.ts": "766bdedc7e28b89d3cb3e83ee55c612bfaeabe252a14ff47e5e676535e033d88",
+    "https://raw.githubusercontent.com/LtWilhelm/doodler/asdf/postInit.ts": "9dbef5c0b3f29f1ef10fe2d3d1e001be864494c2c869205d6a244ccf801f5086",
+    "https://raw.githubusercontent.com/LtWilhelm/doodler/asdf/timing/EaseInOut.ts": "9eba3d8f5bf5e03220c93916cff6f0bbc24ecdf7550f21fd99e3aaf310f625b0",
+    "https://raw.githubusercontent.com/LtWilhelm/doodler/asdf/timing/Map.ts": "3948648f8bdf8f1ecea83120c41211f5543c7933dbe3e49b367285a98ed50a9a",
+    "https://raw.githubusercontent.com/LtWilhelm/doodler/asdf/zoomableCanvas.ts": "728c747df35ed818aba91425076d55abc6d28a3d0f394bd51d9e77d9a83e7500"
+  }
+}

@@ -37,6 +37,8 @@ export class Player extends Character {
   get score() {
     return this._score;
   }
+
+  
   addPoints(s: number, doubleable?: boolean) {
     this._score = Math.max(0, this._score + s);
     if (doubleable) {
@@ -161,6 +163,20 @@ export class Player extends Character {
     }
 
     this.game!.floor = this.room?.level || this.game!.floor;
+
+    const thing = {
+      score: this.score,
+      item: {
+        name: this.item?.name
+      },
+      room: {
+        uuid: this.room.uuid
+      }
+    }
+
+    localStorage.setItem('player', JSON.stringify(thing))
+    localStorage.setItem('rooms', this.game.rooms.filter(r => r.known).map(r => r.uuid).join(','))
+    localStorage.setItem('game', this.game.id)
   }
 
   render(startPos: Vector): void {

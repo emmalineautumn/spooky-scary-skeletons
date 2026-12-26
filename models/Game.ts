@@ -12,8 +12,10 @@ import { Player } from "./Player.ts";
 import { audioLibrary, playRandom } from "../sounds.ts";
 import { ZoomableDoodler } from "doodler/zoomableCanvas.ts";
 import { Ghost } from "./Ghost.ts";
+import { Compass, CrystalBall, Dice, Hourglass, Lantern, Mirror, MusicBox, Painting, Quill, Skull, SpiderJar, Spyglass, Thread } from "./items/index.ts";
 
 export class Game {
+  id: string;
   rooms: Room[] = [];
   characters: Map<string, Character> = new Map();
 
@@ -48,6 +50,7 @@ export class Game {
 
   constructor() {
     this.dialogContent = this.dialog?.innerHTML || '';
+    this.id = window.crypto.randomUUID();
   }
 
   generate = () => {
@@ -446,6 +449,7 @@ export class Game {
           this.channel?.send(JSON.stringify({
             action: "map",
             map,
+            gameId: this.id
           }));
           this.sendRoom(char.room.uuid, char.uuid);
           this.sendMessage({
@@ -455,6 +459,11 @@ export class Game {
             ),
             playerId: char.uuid,
           });
+          this.sendMessage({
+            action: 'restore',
+            gameId: this.id,
+            playerId: message.playerId
+          })
           break;
         }
         case "move": {
@@ -575,6 +584,7 @@ export class Game {
         if (!char.hasMoved) {
           this.characters.delete(char.uuid);
           this.players.delete(char.uuid);
+          this.rooms.forEach(r => r.characters.delete(char.uuid))
         } else {
           char.hasMoved = false;
         }
@@ -604,6 +614,8 @@ export class Game {
 
       switch (message.action) {
         case "map": {
+          this.id = message.gameId || this.id;
+
           if (!this.rooms.length) {
             const tunnel: Room[] = [];
             const allStairs: Record<floors, Room | undefined> = {
@@ -743,7 +755,67 @@ export class Game {
           this.alert("👻 EEEK A GHOST 👻", 2000);
           break;
         }
+        case 'restore':{
+          const game = localStorage.getItem('game')
+          if (message.playerId !== this.player?.uuid) break;
+          if (game !== message.gameId) break;
+          const stored = JSON.parse(localStorage.getItem('player') || '') as Player | '' | undefined;
+          debugger
+          if (!stored)break
+          this.player.addPoints(stored.score)
+          if (stored.item) {
+            switch(stored.item.name) {
+              case 'compass':
+                this.player.item = new Compass(this.player, this);
+                break;
+              case 'Crystal Ball':
+                this.player.item = new CrystalBall(this.player, this);
+                break;
+              case 'Cursed Dice':
+                this.player.item = new Dice(this.player, this);
+                break;
+              case 'Bone-sand Hourglass':
+                this.player.item = new Hourglass(this.player, this);
+                break;
+              case 'Spectral Lanter':
+                this.player.item = new Lantern(this.player, this);
+                break;
+              case 'Mystical Mirror':
+                this.player.item = new Mirror(this.player, this);
+                break;
+              case 'Music Box':
+                this.player.item = new MusicBox(this.player, this);
+                break;
+              case 'Ethereal Quill':
+                this.player.item = new Quill(this.player, this);
+                break;
+              case 'Skull':
+                this.player.item = new Skull(this.player, this);
+                break;
+              case 'Spider Jar':
+                this.player.item = new SpiderJar(this.player, this);
+                break;
+              case 'Spyglass':
+                this.player.item = new Spyglass(this.player, this);
+                break;
+              case 'Spool of Thread':
+                this.player.item = new Thread(this.player, this);
+                break;
+            }
+          }
+          if (stored.room.uuid)
+          this.player.room = this.rooms.find(r => r.uuid === stored.room.uuid)!
+          const rooms = localStorage.getItem('rooms')?.split(',')
+          if (!rooms)break
+          for (const room of rooms) {
+            const r = this.rooms.find(r => r.uuid === room)
+            if (!r) continue;
+            r.known = true;
+          }
+          break
+        }
       }
+
     });
 
     this.channel = this.puppet.getChannel(channelId);
@@ -952,6 +1024,7 @@ interface socketPacket {
     | "music"
     | "ghosted"
     | "noise"
+    | "restore"
     | "score";
   playerId: string;
   playerName?: string;
@@ -961,4 +1034,5 @@ interface socketPacket {
   map?: Partial<Room>[];
   score?: number;
   safe?: boolean;
+  gameId?:string;
 }
